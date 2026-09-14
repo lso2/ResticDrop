@@ -90,10 +90,20 @@ namespace ResticDrop.UI
             if (TabTransfer.IsRunning)
             {
                 var answer = MessageBox.Show(
-                    "A transfer is running. Close anyway and stop it?",
+                    "A transfer is running. Close it?\r\n\r\n"
+                    + "Every chunk already uploaded stays in the repository, and the "
+                    + "queue is saved, so reopening ResticDrop offers to continue this "
+                    + "item from where it stopped rather than starting it over.",
                     "ResticDrop", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (answer == MessageBoxResult.No) { e.Cancel = true; return; }
+
+                // Saved before the cancel, so the row is still marked running.
+                TabTransfer.SaveState();
                 TabTransfer.CancelAll();
+            }
+            else
+            {
+                TabTransfer.SaveState();
             }
 
             AppState.Changed -= OnStateChanged;

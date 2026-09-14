@@ -78,6 +78,11 @@
     <Compile Include="Services\TextDiff.cs" />
     <Compile Include="Services\WebLink.cs" />
     <Compile Include="Services\ResticQuery.cs" />
+    <Compile Include="Services\FileProgress.cs" />
+    <Compile Include="Services\OffsetWatch.cs" />
+    <Compile Include="Services\PathScan.cs" />
+    <Compile Include="Services\ProcessControl.cs" />
+    <Compile Include="Services\QueueStore.cs" />
     <Compile Include="Services\ResticPath.cs" />
     <Compile Include="Services\ResticRunner.cs" />
     <Compile Include="Services\ScheduleStore.cs" />
@@ -100,6 +105,14 @@
     </Page>
     <Compile Include="UI\MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Page Include="UI\TransferMonitor.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="UI\TransferMonitor.xaml.cs">
+      <DependentUpon>TransferMonitor.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
     <Page Include="UI\PromptWindow.xaml">

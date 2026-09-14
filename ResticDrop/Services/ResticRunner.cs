@@ -16,6 +16,25 @@ namespace ResticDrop.Services
         public long TotalBytes;
         public long FilesDone;
         public long TotalFiles;
+
+        /// <summary>The paths restic has open right now, newest first.</summary>
+        public List<string> CurrentFiles = new List<string>();
+
+        public long SecondsElapsed;
+
+        /// <summary>restic's own estimate, zero until it has one.</summary>
+        public long SecondsRemaining;
+    }
+
+    /// <summary>One file restic finished, from a verbose status line.</summary>
+    public class ResticItem
+    {
+        public string Path = "";
+        public string Action = "";
+        public long Bytes;
+
+        /// <summary>True for a path restic found unchanged and did not re-upload.</summary>
+        public bool Unchanged { get { return Action == "unchanged"; } }
     }
 
     /// <summary>Result of one finished backup.</summary>
@@ -72,6 +91,9 @@ namespace ResticDrop.Services
         public event Action<ResticProgress> Progress;
         public event Action<ResticResult> Finished;
 
+        /// <summary>Raised once per file restic finishes, from --verbose.</summary>
+        public event Action<ResticItem> Item;
+
         public bool IsRunning { get { return _proc != null && !_proc.HasExited; } }
 
         public void Start(string path, string tag, Profile profile)
@@ -90,6 +112,11 @@ namespace ResticDrop.Services
             foreach (var p in paths) args.Add(p);
 
             args.Add("--json");
+
+            // --verbose turns on one verbose_status object per finished file,
+            // which is the only place restic names what it just stored.
+            args.Add("--verbose");
+
             args.Add("--tag");
             args.Add(tag);
             args.Add("--host");
@@ -134,8 +161,59 @@ namespace ResticDrop.Services
         public void Cancel()
         {
             _cancelled = true;
+            Resume();   // a suspended process cannot process its own kill
             try { if (IsRunning) _proc.Kill(); }
             catch { /* already gone between the check and the kill */ }
+        }
+
+        // ---------------------------------------------------------------- pause
+
+        private DateTime _pausedAt;
+
+        public bool IsPaused { get; private set; }
+
+        /// <summary>
+        /// Bytes restic has sent and received over the network so far.
+        ///
+        /// restic's own progress counts bytes read from the source, which runs
+        /// far ahead of the upload whenever content is already stored and
+        /// deduplicates to nothing. This is the count of what actually crossed
+        /// the wire.
+        /// </summary>
+        public long NetworkBytes
+        {
+            get { return IsRunning ? ProcessControl.NetworkBytes(_proc) : 0; }
+        }
+
+        /// <summary>The restic process id, or zero when nothing is running.</summary>
+        public int ProcessId
+        {
+            get { try { return IsRunning ? _proc.Id : 0; } catch { return 0; } }
+        }
+
+        /// <summary>How long the current pause has lasted, zero when running.</summary>
+        public TimeSpan PausedFor
+        {
+            get { return IsPaused ? DateTime.UtcNow - _pausedAt : TimeSpan.Zero; }
+        }
+
+        /// <summary>Freezes restic where it stands. Returns false if it could not.</summary>
+        public bool Pause()
+        {
+            if (IsPaused || !IsRunning) return false;
+            if (!ProcessControl.Suspend(_proc)) return false;
+
+            _pausedAt = DateTime.UtcNow;
+            IsPaused = true;
+            return true;
+        }
+
+        public bool Resume()
+        {
+            if (!IsPaused) return false;
+
+            IsPaused = false;
+            return IsRunning && ProcessControl.Resume(_proc);
         }
 
         /// <summary>
@@ -211,6 +289,13 @@ namespace ResticDrop.Services
         private static readonly Regex RxTotalFiles = new Regex("\"total_files\":([0-9]+)", RegexOptions.Compiled);
         private static readonly Regex RxSnapshot = new Regex("\"snapshot_id\":\"([0-9a-f]+)\"", RegexOptions.Compiled);
         private static readonly Regex RxDataAdded = new Regex("\"data_added\":([0-9]+)", RegexOptions.Compiled);
+        private static readonly Regex RxElapsed = new Regex("\"seconds_elapsed\":([0-9]+)", RegexOptions.Compiled);
+        private static readonly Regex RxRemaining = new Regex("\"seconds_remaining\":([0-9]+)", RegexOptions.Compiled);
+        private static readonly Regex RxCurrent = new Regex("\"current_files\":\\[(.*?)\\]", RegexOptions.Compiled);
+        private static readonly Regex RxQuoted = new Regex("\"((?:[^\"\\\\]|\\\\.)*)\"", RegexOptions.Compiled);
+        private static readonly Regex RxAction = new Regex("\"action\":\"([a-z]+)\"", RegexOptions.Compiled);
+        private static readonly Regex RxItem = new Regex("\"item\":\"((?:[^\"\\\\]|\\\\.)*)\"", RegexOptions.Compiled);
+        private static readonly Regex RxDataSize = new Regex("\"data_size\":([0-9]+)", RegexOptions.Compiled);
 
         private void ReadLine(string line)
         {
@@ -227,7 +312,25 @@ namespace ResticDrop.Services
                     BytesDone = (long)Num(RxBytesDone, line),
                     TotalBytes = (long)Num(RxTotalBytes, line),
                     FilesDone = (long)Num(RxFilesDone, line),
-                    TotalFiles = (long)Num(RxTotalFiles, line)
+                    TotalFiles = (long)Num(RxTotalFiles, line),
+                    SecondsElapsed = (long)Num(RxElapsed, line),
+                    SecondsRemaining = (long)Num(RxRemaining, line),
+                    CurrentFiles = CurrentFiles(line)
+                });
+            }
+            else if (t.Groups[1].Value == "verbose_status")
+            {
+                var h = Item;
+                if (h == null) return;
+
+                var path = RxItem.Match(line);
+                if (!path.Success) return;
+
+                h(new ResticItem
+                {
+                    Path = Unescape(path.Groups[1].Value),
+                    Action = RxAction.Match(line).Groups[1].Value,
+                    Bytes = (long)Num(RxDataSize, line)
                 });
             }
             else if (t.Groups[1].Value == "summary")
@@ -245,6 +348,60 @@ namespace ResticDrop.Services
             double v;
             return double.TryParse(m.Groups[1].Value, NumberStyles.Float,
                 CultureInfo.InvariantCulture, out v) ? v : 0;
+        }
+
+        /// <summary>
+        /// Reads the current_files array out of a status line. The array holds
+        /// only strings, so the quoted spans inside it are the whole contents.
+        /// </summary>
+        private static List<string> CurrentFiles(string line)
+        {
+            var files = new List<string>();
+
+            var m = RxCurrent.Match(line);
+            if (!m.Success) return files;
+
+            foreach (Match q in RxQuoted.Matches(m.Groups[1].Value))
+            {
+                var s = Unescape(q.Groups[1].Value);
+                if (s.Length > 0) files.Add(s);
+            }
+            return files;
+        }
+
+        /// <summary>
+        /// Undoes the escaping restic applies to a path inside JSON. Only the
+        /// escapes a Windows path can produce are handled, which is a backslash
+        /// separator and the quote a file name may legally contain.
+        /// </summary>
+        private static string Unescape(string s)
+        {
+            if (s.IndexOf('\\') < 0) return s;
+
+            var sb = new StringBuilder(s.Length);
+            for (var i = 0; i < s.Length; i++)
+            {
+                if (s[i] != '\\' || i + 1 >= s.Length) { sb.Append(s[i]); continue; }
+
+                i++;
+                switch (s[i])
+                {
+                    case 'n': sb.Append('\n'); break;
+                    case 't': sb.Append('\t'); break;
+                    case 'r': sb.Append('\r'); break;
+                    case 'u':
+                        int code;
+                        if (i + 4 < s.Length && int.TryParse(s.Substring(i + 1, 4),
+                                NumberStyles.HexNumber, CultureInfo.InvariantCulture, out code))
+                        {
+                            sb.Append((char)code);
+                            i += 4;
+                        }
+                        break;
+                    default: sb.Append(s[i]); break;   // \\ and \" land here
+                }
+            }
+            return sb.ToString();
         }
 
         private void RaiseFinished()

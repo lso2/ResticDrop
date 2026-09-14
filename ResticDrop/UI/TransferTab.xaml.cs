@@ -23,6 +23,7 @@ namespace ResticDrop.UI
         private readonly ResticRunner _runner = new ResticRunner();
         private QueueItem _active;
         private bool _running;
+        private ResticProgress _last = new ResticProgress();
 
         /// <summary>Raised when the queue needs a tab switch, carrying the index.</summary>
         public event Action<int> RequestTab;
@@ -34,10 +35,66 @@ namespace ResticDrop.UI
             QueueGrid.ItemsSource = _queue;
             _runner.Progress += OnProgress;
             _runner.Finished += OnFinished;
+            _runner.Item += OnItem;
             StatusText.Text = "Drop folders to begin";
 
             LoadSkips();
             AppState.Changed += LoadSkips;   // a profile switch brings its own list
+            RestoreQueue();
+        }
+
+        // ------------------------------------------------------ queue on disk
+
+        /// <summary>
+        /// Reads back the queue the last session left behind. A row that was
+        /// mid-transfer returns as queued, because restic keeps every pack it
+        /// uploaded and writes its snapshot only at the end, so running the same
+        /// path again continues from what the repository already holds.
+        /// </summary>
+        private void RestoreQueue()
+        {
+            var rows = QueueStore.Load();
+            if (rows.Count == 0) return;
+
+            var interrupted = 0;
+            foreach (var row in rows)
+            {
+                if (string.IsNullOrWhiteSpace(row.Path)) continue;
+
+                var item = new QueueItem(row.Path);
+                if (row.WasRunning)
+                {
+                    interrupted++;
+                    item.Detail = "Interrupted, continues from what is already stored";
+                }
+                _queue.Add(item);
+                Measure(item);
+            }
+
+            if (_queue.Count == 0) return;
+
+            StatusText.Text = interrupted > 0
+                ? _queue.Count + " items restored, " + interrupted + " interrupted. Press Start to continue."
+                : _queue.Count + " items restored";
+        }
+
+        private void SaveQueue()
+        {
+            var rows = new System.Collections.Generic.List<QueueRecord>();
+            foreach (var item in _queue)
+            {
+                if (item.Status == "Done") continue;   // finished work is in history
+                rows.Add(new QueueRecord
+                {
+                    Path = item.Path,
+                    Status = item.Status,
+                    Profile = AppState.Active.Name,
+                    WasRunning = item.Status == "Running"
+                });
+            }
+
+            if (rows.Count == 0) QueueStore.Clear();
+            else QueueStore.Save(rows);
         }
 
         // --------------------------------------------------------------- skips
@@ -98,6 +155,80 @@ namespace ResticDrop.UI
             _runner.Cancel();
         }
 
+        /// <summary>
+        /// Writes the queue out before the window closes, with the running row
+        /// marked, so the next session can offer to continue it.
+        /// </summary>
+        public void SaveState()
+        {
+            // The skip list otherwise reaches disk only when the box loses
+            // focus, so a list typed and then used straight away would be lost
+            // on the close that follows it.
+            SaveSkips();
+            SaveQueue();
+            _scanStop.Cancel();
+        }
+
+        // ---------------------------------------------------------- measuring
+
+        private readonly System.Threading.CancellationTokenSource _scanStop
+            = new System.Threading.CancellationTokenSource();
+
+        /// <summary>
+        /// Measures a dropped path off the UI thread so the size and file count
+        /// are on screen before anything is sent. The skip list is applied
+        /// during the walk, so the figure is what will go over the wire rather
+        /// than what the folder holds on disk.
+        /// </summary>
+        private void Measure(QueueItem item)
+        {
+            item.SizeText = "reading";
+            item.FilesText = "";
+
+            var path = item.Path;
+            var skips = new System.Collections.Generic.List<string>(AppState.Active.ExcludeList());
+            var token = _scanStop.Token;
+
+            System.Threading.Tasks.Task.Factory.StartNew(() => PathScan.Run(path, skips, token))
+                .ContinueWith(t =>
+                {
+                    var r = t.Result;
+                    if (r.Cancelled) return;
+
+                    Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        item.Bytes = r.Bytes;
+                        item.FileCount = r.Files;
+                        item.SizeText = AppState.Bytes(r.Bytes);
+                        item.FilesText = r.Files.ToString("N0");
+                        ShowQueueTotal();
+                    }));
+                }, System.Threading.Tasks.TaskContinuationOptions.OnlyOnRanToCompletion);
+        }
+
+        /// <summary>Sums the rows that have finished measuring.</summary>
+        private void ShowQueueTotal()
+        {
+            if (_running) return;
+
+            long bytes = 0, files = 0;
+            var pending = 0;
+
+            foreach (var item in _queue)
+            {
+                if (item.Status != "Queued") continue;
+                if (item.SizeText == "reading") { pending++; continue; }
+                bytes += item.Bytes;
+                files += item.FileCount;
+            }
+
+            var text = _queue.Count + " items, " + AppState.Bytes(bytes)
+                     + " in " + files.ToString("N0") + " files";
+            if (pending > 0) text += ", " + pending + " still being read";
+
+            StatusText.Text = text;
+        }
+
         // --------------------------------------------------------- drag and drop
 
         private void DropZone_DragOver(object sender, DragEventArgs e)
@@ -129,9 +260,13 @@ namespace ResticDrop.UI
                 // The same path queued twice while still pending uploads twice
                 // for no gain.
                 if (_queue.Any(q => q.Path == p && q.Status == "Queued")) continue;
-                _queue.Add(new QueueItem(p));
+
+                var item = new QueueItem(p);
+                _queue.Add(item);
+                Measure(item);
             }
-            StatusText.Text = _queue.Count + " items";
+            ShowQueueTotal();
+            SaveQueue();
         }
 
         private void ResetDropZone()
@@ -162,6 +297,9 @@ namespace ResticDrop.UI
             _running = true;
             StartBtn.IsEnabled = false;
             StopBtn.IsEnabled = true;
+            PauseBtn.IsEnabled = true;
+            Monitor.Visibility = Visibility.Visible;
+            Monitor.Reset();
             StartNext();
         }
 
@@ -169,6 +307,34 @@ namespace ResticDrop.UI
         {
             StatusText.Text = "Stopping";
             _runner.Cancel();
+        }
+
+        /// <summary>
+        /// restic has no pause of its own, so the process is frozen where it
+        /// stands. Its sockets, its repository lock and everything it has read
+        /// stay as they are, and resuming continues the same run.
+        /// </summary>
+        private void PauseBtn_Click(object sender, RoutedEventArgs e)
+        {
+            if (_runner.IsPaused)
+            {
+                _runner.Resume();
+                PauseBtn.Content = "Pause";
+                StatusText.Text = _active != null ? "Uploading " + _active.Name : "Running";
+                if (_active != null) _active.Status = "Running";
+                return;
+            }
+
+            if (!_runner.Pause())
+            {
+                StatusText.Text = "Nothing is running to pause";
+                return;
+            }
+
+            PauseBtn.Content = "Resume";
+            StatusText.Text = "Paused";
+            if (_active != null) _active.Status = "Paused";
+            Monitor.Show(_last, true, 0, _runner.ProcessId);
         }
 
         private void RemoveBtn_Click(object sender, RoutedEventArgs e)
@@ -179,6 +345,7 @@ namespace ResticDrop.UI
                 _queue.Remove(item);
             }
             StatusText.Text = _queue.Count + " items";
+            SaveQueue();
         }
 
         private void ClearBtn_Click(object sender, RoutedEventArgs e)
@@ -190,6 +357,7 @@ namespace ResticDrop.UI
                 _queue.Remove(item);
             }
             StatusText.Text = _queue.Count + " items";
+            SaveQueue();
         }
 
         private void StartNext()
@@ -200,15 +368,23 @@ namespace ResticDrop.UI
                 _running = false;
                 StartBtn.IsEnabled = true;
                 StopBtn.IsEnabled = false;
+                PauseBtn.IsEnabled = false;
+                PauseBtn.Content = "Pause";
                 StatusText.Text = "Queue finished";
+                SaveQueue();
                 return;
             }
 
             _active.Status = "Running";
             StatusText.Text = "Uploading " + _active.Name;
+            Monitor.Reset();
+            SaveQueue();
 
             try
             {
+                // Saved here too, so a list typed just before Start is on disk
+                // for the next session rather than only in this one.
+                SaveSkips();
                 _runner.Start(new[] { _active.Path }, _active.Name,
                               AppState.Active, AppState.Active.ExcludeList());
             }
@@ -227,12 +403,20 @@ namespace ResticDrop.UI
         {
             Dispatcher.BeginInvoke(new Action(() =>
             {
+                _last = p;
+                Monitor.Show(p, _runner.IsPaused, _runner.NetworkBytes, _runner.ProcessId);
+
                 if (_active == null) return;
                 _active.Percent = Math.Round(p.PercentDone * 100, 1);
                 _active.Detail = string.Format("{0} of {1}, {2}/{3} files",
                     AppState.Bytes(p.BytesDone), AppState.Bytes(p.TotalBytes),
                     p.FilesDone, p.TotalFiles);
             }));
+        }
+
+        private void OnItem(ResticItem item)
+        {
+            Dispatcher.BeginInvoke(new Action(() => Monitor.Add(item)));
         }
 
         private void OnFinished(ResticResult r)
@@ -270,7 +454,10 @@ namespace ResticDrop.UI
                     _running = false;
                     StartBtn.IsEnabled = true;
                     StopBtn.IsEnabled = false;
+                    PauseBtn.IsEnabled = false;
+                    PauseBtn.Content = "Pause";
                     StatusText.Text = "Stopped";
+                    SaveQueue();
                 }
                 else
                 {

@@ -4,7 +4,7 @@
 ![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4.svg?logo=dotnet&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-7.3-239120.svg?logo=csharp&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-WPF-1f6feb.svg)
-![Version](https://img.shields.io/badge/Version-2.1.3-success.svg)
+![Version](https://img.shields.io/badge/Version-2.2.0-success.svg)
 ![License](https://img.shields.io/badge/License-MIT-orange.svg)
 
 Back up your computer to a server you own. Everything is encrypted on this machine before it leaves, every version is kept, and any single file can be pulled back out months later.

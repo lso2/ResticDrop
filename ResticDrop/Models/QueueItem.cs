@@ -13,6 +13,10 @@ namespace ResticDrop.Models
         private string _status = "Queued";
         private double _percent;
         private string _detail = "";
+        private string _sizeText = "";
+        private string _filesText = "";
+        private long _bytes;
+        private long _fileCount;
 
         public QueueItem(string path)
         {
@@ -44,6 +48,35 @@ namespace ResticDrop.Models
         {
             get { return _detail; }
             set { _detail = value; Raise("Detail"); }
+        }
+
+        /// <summary>
+        /// What the path holds once the skip list is applied, measured before
+        /// the queue starts so a person can see the size of what they dropped
+        /// rather than discovering it an hour into a transfer.
+        /// </summary>
+        public long Bytes
+        {
+            get { return _bytes; }
+            set { _bytes = value; Raise("Bytes"); }
+        }
+
+        public long FileCount
+        {
+            get { return _fileCount; }
+            set { _fileCount = value; Raise("FileCount"); }
+        }
+
+        public string SizeText
+        {
+            get { return _sizeText; }
+            set { _sizeText = value; Raise("SizeText"); }
+        }
+
+        public string FilesText
+        {
+            get { return _filesText; }
+            set { _filesText = value; Raise("FilesText"); }
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

@@ -10,7 +10,7 @@
 ; Setup and press Compile. Either configuration works.
 
 #define MyAppName "ResticDrop"
-#define MyAppVersion "2.1.3"
+#define MyAppVersion "2.2.0"
 #define MyAppPublisher "PlexPixel"
 #define MyAppExe "ResticDrop.exe"
 

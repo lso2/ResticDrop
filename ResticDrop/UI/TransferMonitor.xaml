@@ -1,0 +1,105 @@
+<UserControl x:Class="ResticDrop.UI.TransferMonitor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <!-- Every readout sits in a fixed cell and is aligned left inside it,
+             so a figure that gains a digit grows to the right instead of
+             pushing the readouts beside it out of place. The two rows carry the
+             same widths after their flexible column, which puts the run totals
+             and the current file totals in the same two columns. -->
+        <Style x:Key="Cell" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style x:Key="CellDim" TargetType="TextBlock" BasedOn="{StaticResource Cell}">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+        </Style>
+        <Style x:Key="RowLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+        </Style>
+    </UserControl.Resources>
+
+    <Border Background="{StaticResource PanelBackground}"
+            BorderBrush="{StaticResource BorderColor}" BorderThickness="1"
+            CornerRadius="4" Padding="12,10,12,10">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="96" />
+                    <ColumnDefinition Width="142" />
+                    <ColumnDefinition Width="*" MinWidth="60" />
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="54" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Total" Style="{StaticResource RowLabel}" />
+                <TextBlock Grid.Column="1" x:Name="ReadRate" Style="{StaticResource Cell}" />
+                <TextBlock Grid.Column="2" x:Name="NetRate" Style="{StaticResource Cell}" />
+                <TextBlock Grid.Column="3" x:Name="TimeLeft" Style="{StaticResource CellDim}"
+                           Margin="0,0,8,0" />
+                <TextBlock Grid.Column="4" x:Name="FileCount" Style="{StaticResource CellDim}" />
+                <TextBlock Grid.Column="5" x:Name="ByteCount" Style="{StaticResource CellDim}" />
+                <TextBlock Grid.Column="6" x:Name="BytePercent" Style="{StaticResource CellDim}" />
+            </Grid>
+            <ProgressBar Grid.Row="1" x:Name="ByteBar" Maximum="100" Margin="0,5,0,12"
+                         ToolTip="Source bytes restic has read. Content the repository already holds counts here without being sent again, which is why this can run ahead of the rate to the server." />
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="*" MinWidth="90" />
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="54" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="File" Style="{StaticResource RowLabel}" />
+                <TextBlock Grid.Column="1" x:Name="FileText" Style="{StaticResource Cell}"
+                           Margin="0,0,8,0" />
+                <TextBlock Grid.Column="2" x:Name="FileNote" Style="{StaticResource CellDim}" />
+                <TextBlock Grid.Column="3" x:Name="FileBytes" Style="{StaticResource CellDim}" />
+                <TextBlock Grid.Column="4" x:Name="FilePercent" Style="{StaticResource CellDim}" />
+            </Grid>
+            <ProgressBar Grid.Row="3" x:Name="FileBar" Maximum="100" Margin="0,5,0,10"
+                         ToolTip="How far restic has read into this file, taken from the read position Windows holds for the open handle. Reading runs ahead of the upload, so this holds still while the buffer behind it drains." />
+
+            <Grid Grid.Row="4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" x:Name="StoredHeader" Style="{StaticResource RowLabel}"
+                           Margin="0,0,0,4" Text="Stored" />
+                <ListBox Grid.Row="1" x:Name="ItemList" MinHeight="96"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="90" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Path}" FontSize="12"
+                                           TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
+                                <TextBlock Grid.Column="1" Text="{Binding Size}" FontSize="12"
+                                           Foreground="{StaticResource TextSecondary}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

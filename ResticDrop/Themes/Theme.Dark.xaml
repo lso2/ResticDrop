@@ -308,7 +308,11 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ProgressBar">
                     <Border Background="{TemplateBinding Background}" CornerRadius="3">
-                        <Grid HorizontalAlignment="Left" x:Name="PART_Track">
+                        <!-- PART_Track must stretch. ProgressBar sizes the
+                             indicator against the track's actual width, so a
+                             left-aligned track collapses to zero and the bar
+                             never fills at any value. -->
+                        <Grid x:Name="PART_Track">
                             <Rectangle x:Name="PART_Indicator" Fill="{TemplateBinding Foreground}"
                                        RadiusX="3" RadiusY="3" HorizontalAlignment="Left" />
                         </Grid>
