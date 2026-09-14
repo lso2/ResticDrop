@@ -11,7 +11,15 @@ Back up your computer to a server you own. Everything is encrypted on this machi
 
 Drop a folder on the window and it uploads. Set a schedule and it keeps running on its own. Browse what is stored, open a file straight out of a backup, and restore what you need.
 
-![The Transfer tab with the drop zone and the upload queue](screens/resticdrop-transfer.jpg)
+![Browsing inside a backup: Desktop, Documents, Downloads, Music and Pictures listed as folders, with Preview, Compare and Restore underneath](screens/resticdrop-files.png)
+
+## Your files, still your files
+
+A backup is worth what you can get back out of it. ResticDrop opens a snapshot as a folder list, so walking into Documents and finding the version from three weeks ago works the way it does in Explorer. Back, forward and up arrows behave as expected, and a filter narrows the current folder as you type.
+
+Pull back one file, one folder, or everything. Preview hands a file to whatever Windows opens it with, so a document can be checked before anything is written to disk. Compare puts the copy from the backup beside the copy on your machine with the differing lines marked.
+
+Restoring shows what will be written and where, counts anything already at the destination, and offers to copy those into a timestamped folder first.
 
 ## Owning your backups
 
@@ -32,9 +40,9 @@ The repository stays a plain restic repository. The command line opens the same 
 Every restic front end backs up a fixed list of paths on a timer. None of them lets you hand it a folder right now and watch it go. ResticDrop does that, with:
 
 - 🔒 **Yours, not rented**: the destination is a machine you control, and it stores ciphertext it cannot read
+- 📂 **Open a backup like a folder**: walk the tree, preview a file in its own application, and pull back one file or the lot
 - 📥 **Drop and go**: drop folders or files on the window and they upload as their own snapshots
 - 🗂️ **Profiles**: one repository each, switched from the header, with every tab following the selection
-- 🔍 **Snapshot browser**: every snapshot and the files inside it, with restore of one file, one folder, or the whole snapshot
 - ⏰ **Schedules**: recurring backups mirrored into Windows Task Scheduler and run with no window
 - 📜 **History**: every run this app made, including the failures that never produced a snapshot
 - 🔐 **DPAPI at rest**: passwords encrypted under your Windows account before they reach disk
@@ -45,6 +53,8 @@ Every restic front end backs up a fixed list of paths on a timer. None of them l
 ## Features
 
 ### Transfer queue
+
+![The Transfer tab with the drop zone and the upload queue](screens/resticdrop-transfer.jpg)
 
 Drop a folder or a file on the drop zone and it joins the queue. Items run one at a time. The grid shows name, status, a progress bar, and live byte and file counts read from restic's JSON stream.
 
@@ -62,11 +72,9 @@ The repository can be given two ways. **Separate fields** assembles the URI with
 
 ### Snapshot browser and restore
 
-The Browse tab pairs a snapshot table with a file manager. Panes arrange three ways: one at a time, stacked, or side by side. Back, forward and up arrows navigate a history, a filter narrows the open folder as you type, and right click opens, previews, compares, restores or copies a path.
+The Browse tab pairs a snapshot table with the file manager shown at the top of this page. Panes arrange three ways: one at a time, stacked, or side by side. Right click a row to open, preview, compare, restore or copy a path, and right click a snapshot for its full id, host, tags and every source path.
 
-Preview extracts the file to a temp folder and hands it to whatever Windows opens it with, behind a progress window with a byte count and a Stop that kills restic and removes the partial copy. Compare puts the snapshot copy beside the file on disk with changed lines marked.
-
-Restore opens a dialog listing what will be written, where each path lands, and how many items at the destination would be overwritten, with an option to copy those into a timestamped folder first.
+Extracting a file runs behind a progress window with a byte count and a Stop that kills restic and removes the partial copy.
 
 Listing goes through `restic ls`, since the FUSE driver `restic mount` needs does not exist on Windows. A snapshot is listed once, indexed by path, and cached on disk against its id. Measured on a snapshot of 37,933 entries: 9.8 to 14.0 seconds for the first listing over the network, 0.45 to 1.5 seconds from cache.
 
