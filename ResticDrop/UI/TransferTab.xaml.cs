@@ -35,6 +35,60 @@ namespace ResticDrop.UI
             _runner.Progress += OnProgress;
             _runner.Finished += OnFinished;
             StatusText.Text = "Drop folders to begin";
+
+            LoadSkips();
+            AppState.Changed += LoadSkips;   // a profile switch brings its own list
+        }
+
+        // --------------------------------------------------------------- skips
+
+        /// <summary>
+        /// The button carries the count so a closed panel still says how many
+        /// patterns are in force, which matters when a queue is left running
+        /// overnight on the strength of what it was told to leave out.
+        /// </summary>
+        private void LoadSkips()
+        {
+            var list = AppState.Active.ExcludeList();
+            TbSkip.Text = string.Join(Environment.NewLine, list);
+            SetSkipCaption(list.Count);
+        }
+
+        private void SetSkipCaption(int count)
+        {
+            SkipBtn.Content = (SkipPanel.Visibility == Visibility.Visible ? "Hide" : "Show")
+                            + " what gets skipped   " + count + " patterns";
+        }
+
+        private void SaveSkips()
+        {
+            var lines = TbSkip.Text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            var list = new System.Collections.Generic.List<string>();
+            foreach (var line in lines)
+            {
+                var t = line.Trim();
+                if (t.Length > 0 && !list.Contains(t)) list.Add(t);
+            }
+
+            AppState.Active.Excludes = list;
+            SettingsStore.Save(AppState.Settings);
+            SetSkipCaption(list.Count);
+        }
+
+        private void TbSkip_LostFocus(object sender, RoutedEventArgs e) { SaveSkips(); }
+
+        private void SkipBtn_Click(object sender, RoutedEventArgs e)
+        {
+            if (SkipPanel.Visibility == Visibility.Visible)
+            {
+                SaveSkips();   // closing the panel is the other way editing ends
+                SkipPanel.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                SkipPanel.Visibility = Visibility.Visible;
+            }
+            SetSkipCaption(AppState.Active.ExcludeList().Count);
         }
 
         public bool IsRunning { get { return _runner.IsRunning; } }
@@ -155,7 +209,8 @@ namespace ResticDrop.UI
 
             try
             {
-                _runner.Start(_active.Path, _active.Name, AppState.Active);
+                _runner.Start(new[] { _active.Path }, _active.Name,
+                              AppState.Active, AppState.Active.ExcludeList());
             }
             catch (Exception ex)
             {

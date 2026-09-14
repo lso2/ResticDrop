@@ -32,6 +32,28 @@ namespace ResticDrop.Models
         [DataMember] public int LimitKiB { get; set; }
         [DataMember] public string HostTag { get; set; }
 
+        /// <summary>
+        /// Patterns every manual transfer skips. Archive dumps and build output
+        /// are most of a source tree by bytes and the least worth storing,
+        /// because a 7z of a project changes wholesale between versions and
+        /// defeats the deduplication the rest of the repository relies on.
+        /// </summary>
+        [DataMember] public List<string> Excludes { get; set; }
+
+        public static readonly string[] DefaultExcludes =
+        {
+            ".bak", ".bak-*", "*.bak", "node_modules", "build", ".gradle",
+            "*.tmp", "*.filepart", "ext4.vhdx", "$RECYCLE.BIN",
+            "System Volume Information"
+        };
+
+        /// <summary>Never null, so callers can enumerate without a guard.</summary>
+        public List<string> ExcludeList()
+        {
+            if (Excludes == null) Excludes = new List<string>(DefaultExcludes);
+            return Excludes;
+        }
+
         public static Profile Create(string name)
         {
             return new Profile
@@ -45,7 +67,8 @@ namespace ResticDrop.Models
                 HttpPassEnc = "",
                 RepoPassEnc = "",
                 LimitKiB = 0,
-                HostTag = Environment.MachineName
+                HostTag = Environment.MachineName,
+                Excludes = new List<string>(DefaultExcludes)
             };
         }
 

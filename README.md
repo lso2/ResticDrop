@@ -4,7 +4,7 @@
 ![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4.svg?logo=dotnet&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-7.3-239120.svg?logo=csharp&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-WPF-1f6feb.svg)
-![Version](https://img.shields.io/badge/Version-2.1.2-success.svg)
+![Version](https://img.shields.io/badge/Version-2.1.3-success.svg)
 ![License](https://img.shields.io/badge/License-MIT-orange.svg)
 
 Back up your computer to a server you own. Everything is encrypted on this machine before it leaves, every version is kept, and any single file can be pulled back out months later.
@@ -61,6 +61,10 @@ Drop a folder or a file on the drop zone and it joins the queue. Items run one a
 Stopping a transfer keeps every chunk already uploaded in the repository, so the next run resumes where it stopped.
 
 A path already queued is ignored on a second drop. A path already uploaded queues again on purpose, since restic deduplicates and the second run captures whatever changed.
+
+**Show what gets skipped** above the queue holds one pattern per line, matched against file and folder names and applied to every item. A folder name skips the whole folder. The list is saved with the profile, so it survives a reinstall and is the same list the next queue uses. It starts at `.bak`, `.bak-*`, `*.bak`, `node_modules`, `build`, `.gradle`, `*.tmp`, `*.filepart`, `ext4.vhdx`, `$RECYCLE.BIN` and `System Volume Information`.
+
+Archive dumps are what this is for. A source tree carrying versioned `.7z` snapshots of itself is mostly those archives by size, and each one differs from the last in every byte, so they defeat the deduplication the rest of the repository depends on. One measured tree went from 119.96 GB to 16.79 GB with the starting list alone.
 
 ### Profiles
 
@@ -201,7 +205,8 @@ Both passwords are encrypted with Windows DPAPI under the current user before th
       "HttpPassEnc": "<DPAPI base64>",
       "RepoPassEnc": "<DPAPI base64>",
       "LimitKiB": 1200,
-      "HostTag": "WORKSTATION"
+      "HostTag": "WORKSTATION",
+      "Excludes": ["node_modules", "build", "*.tmp"]
     }
   ]
 }
@@ -227,7 +232,9 @@ Both passwords are encrypted with Windows DPAPI under the current user before th
 
 ### Every transfer fails immediately
 
-restic is not on your PATH. Windows error 2 says only that a file could not be found, so ResticDrop reports the missing executable by name. Open a new PowerShell window and run `restic version`. A window opened before the PATH change still carries the old value.
+restic.exe was not found. The failure message names how many locations were searched, because ResticDrop does not rely on the PATH it inherited: it also reads the `HKCU\Environment` and Session Manager copies of PATH that Windows composes an environment from, then `%USERPROFILE%\bin`, `.local\bin`, the scoop shims, `%LOCALAPPDATA%\Programs\restic`, the WinGet links folder, `Program Files\restic`, and the Chocolatey bin.
+
+An app started from Explorer, a terminal, an installer, or Task Scheduler each receives a different environment, which is why a lookup against the inherited PATH alone finds restic one day and reports it missing the next while the file has not moved. **Test connection** prints the resolved path on its second line, so put restic in any of the folders above and check there.
 
 ### Test connection reports zero snapshots on a repository that has data
 
@@ -280,6 +287,7 @@ app/
     │   ├── SettingsStore.cs   # Load, save, DPAPI, URI assembly, migration
     │   ├── ResticRunner.cs    # The backup process and its JSON progress stream
     │   ├── ResticQuery.cs     # Snapshots, listings, and restores
+    │   ├── ResticPath.cs      # Finds restic.exe without trusting the inherited PATH
     │   ├── LsLineParser.cs    # One line of restic ls into one file row
     │   ├── ListingCache.cs    # Compressed listings keyed by snapshot id
     │   ├── DumpJob.cs         # One file out of a snapshot, with progress and cancel

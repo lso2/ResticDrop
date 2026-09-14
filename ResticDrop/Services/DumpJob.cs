@@ -41,7 +41,7 @@ namespace ResticDrop.Services
         {
             var psi = new ProcessStartInfo
             {
-                FileName = "restic",
+                FileName = ResticPath.Exe(),
                 Arguments = "dump " + snapshotId + " \"" + snapshotPath + "\"",
                 UseShellExecute = false,
                 RedirectStandardOutput = true,

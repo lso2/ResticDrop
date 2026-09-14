@@ -5,6 +5,7 @@
     <Grid Margin="20,16,20,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="104" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
@@ -25,7 +26,20 @@
             </StackPanel>
         </Border>
 
-        <DataGrid x:Name="QueueGrid" Grid.Row="1" Margin="0,14,0,14">
+        <StackPanel Grid.Row="1" Margin="0,12,0,0">
+            <Button x:Name="SkipBtn" HorizontalAlignment="Left" Height="28" Width="260"
+                    Click="SkipBtn_Click" />
+            <StackPanel x:Name="SkipPanel" Visibility="Collapsed" Margin="0,10,0,0">
+                <TextBox x:Name="TbSkip" Height="76" AcceptsReturn="True"
+                         VerticalScrollBarVisibility="Auto"
+                         FontFamily="Consolas" FontSize="12"
+                         LostFocus="TbSkip_LostFocus" />
+                <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Text="One pattern per line, matched against file and folder names. A folder name skips the whole folder. Saved with the profile and applied to every item in the queue." />
+            </StackPanel>
+        </StackPanel>
+
+        <DataGrid x:Name="QueueGrid" Grid.Row="2" Margin="0,14,0,14">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="ITEM" Binding="{Binding Name}" Width="230" />
                 <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="90" />
@@ -41,7 +55,7 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <Grid Grid.Row="2">
+        <Grid Grid.Row="3">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                 <Button x:Name="StartBtn" Content="Start" Width="100" Height="32"
                         Style="{StaticResource PrimaryButton}"

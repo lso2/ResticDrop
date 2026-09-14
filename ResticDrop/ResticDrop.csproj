@@ -78,6 +78,7 @@
     <Compile Include="Services\TextDiff.cs" />
     <Compile Include="Services\WebLink.cs" />
     <Compile Include="Services\ResticQuery.cs" />
+    <Compile Include="Services\ResticPath.cs" />
     <Compile Include="Services\ResticRunner.cs" />
     <Compile Include="Services\ScheduleStore.cs" />
     <Compile Include="Services\SettingsStore.cs" />

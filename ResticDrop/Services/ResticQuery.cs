@@ -24,7 +24,7 @@ namespace ResticDrop.Services
         {
             var psi = new ProcessStartInfo
             {
-                FileName = "restic",
+                FileName = ResticPath.Exe(),
                 Arguments = arguments,
                 UseShellExecute = false,
                 RedirectStandardOutput = true,

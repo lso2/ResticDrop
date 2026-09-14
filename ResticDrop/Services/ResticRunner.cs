@@ -145,16 +145,20 @@ namespace ResticDrop.Services
         /// </summary>
         internal static string Explain(System.ComponentModel.Win32Exception ex)
         {
-            return ex.NativeErrorCode == 2
-                ? "restic.exe was not found on PATH. Open the Setup tab, section restic on Windows."
-                : ex.Message;
+            if (ex.NativeErrorCode != 2) return ex.Message;
+
+            return "restic.exe was not found. Searched "
+                 + ResticPath.Searched().Count
+                 + " locations including PATH, the registry copies of PATH, and "
+                 + Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
+                 + "\\bin. Open the Setup tab, section restic on Windows.";
         }
 
         private static ProcessStartInfo Psi(Profile profile, string arguments)
         {
             var psi = new ProcessStartInfo
             {
-                FileName = "restic",
+                FileName = ResticPath.Exe(),
                 Arguments = arguments,
                 UseShellExecute = false,
                 RedirectStandardOutput = true,

@@ -218,7 +218,8 @@ namespace ResticDrop.UI
                     Dispatcher.Invoke(new Action(() =>
                     {
                         TestResult.Foreground = (Brush)FindResource("DoneColor");
-                        TestResult.Text = status.Text;
+                        TestResult.Text = status.Text
+                            + Environment.NewLine + "restic: " + ResticPath.Exe();
                         TestBtn.IsEnabled = true;
                     }));
                 }
