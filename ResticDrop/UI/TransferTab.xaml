@@ -1,0 +1,65 @@
+<UserControl x:Class="ResticDrop.UI.TransferTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:ResticDrop.UI">
+    <Grid Margin="20,16,20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="104" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border x:Name="DropZone" Grid.Row="0" AllowDrop="True"
+                Background="{StaticResource PanelBackground}"
+                BorderBrush="{StaticResource DropBorder}" BorderThickness="1"
+                CornerRadius="4"
+                Drop="DropZone_Drop" DragOver="DropZone_DragOver"
+                DragEnter="DropZone_DragEnter" DragLeave="DropZone_DragLeave">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="Drop folders or files here" FontSize="15"
+                           HorizontalAlignment="Center"
+                           Foreground="{StaticResource TextPrimary}" />
+                <TextBlock Text="Each one uploads as its own snapshot tagged with its name"
+                           FontSize="11" Margin="0,4,0,0" HorizontalAlignment="Center"
+                           Foreground="{StaticResource TextSecondary}" />
+            </StackPanel>
+        </Border>
+
+        <DataGrid x:Name="QueueGrid" Grid.Row="1" Margin="0,14,0,14">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ITEM" Binding="{Binding Name}" Width="230" />
+                <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="90" />
+                <DataGridTemplateColumn Header="PROGRESS" Width="170">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ProgressBar Value="{Binding Percent}" Maximum="100"
+                                         VerticalAlignment="Center" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="DETAIL" Binding="{Binding Detail}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Grid Grid.Row="2">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                <Button x:Name="StartBtn" Content="Start" Width="100" Height="32"
+                        Style="{StaticResource PrimaryButton}"
+                        Margin="0,0,8,0" Click="StartBtn_Click" />
+                <Button x:Name="StopBtn" Content="Stop" Width="86" Height="32"
+                        Margin="0,0,8,0" IsEnabled="False" Click="StopBtn_Click" />
+                <Button x:Name="RemoveBtn" Content="Remove" Width="86" Height="32"
+                        Margin="0,0,8,0" Click="RemoveBtn_Click" />
+                <Button x:Name="ClearBtn" Content="Clear finished" Width="120" Height="32"
+                        Click="ClearBtn_Click" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <TextBlock x:Name="StatusText" VerticalAlignment="Center" FontSize="12"
+                           Margin="0,0,16,0" TextTrimming="CharacterEllipsis" MaxWidth="420"
+                           Foreground="{StaticResource TextSecondary}" />
+                <local:DonateLink />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

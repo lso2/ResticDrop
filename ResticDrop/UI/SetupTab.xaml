@@ -1,0 +1,245 @@
+<UserControl x:Class="ResticDrop.UI.SetupTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:ResticDrop.UI">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="196" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="{StaticResource PanelBackground}"
+                BorderBrush="{StaticResource BorderColor}" BorderThickness="0,0,1,0">
+            <StackPanel Margin="12,18,12,18">
+                <TextBlock Text="SECTIONS" FontSize="11" FontWeight="SemiBold"
+                           Margin="8,0,0,8" Opacity="0.55" />
+                <ListBox x:Name="Nav" Style="{StaticResource NavList}"
+                         SelectionChanged="Nav_Changed">
+                    <ListBoxItem Content="Overview" />
+                    <ListBoxItem Content="Tailscale" />
+                    <ListBoxItem Content="The server" />
+                    <ListBoxItem Content="restic on Windows" />
+                    <ListBoxItem Content="The repository" />
+                    <ListBoxItem Content="This app" />
+                    <ListBoxItem Content="Schedules and restores" />
+                    <ListBoxItem Content="Pruning" />
+                </ListBox>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer x:Name="Doc" Grid.Column="1" VerticalScrollBarVisibility="Auto"
+                      PreviewMouseWheel="Doc_PreviewMouseWheel">
+            <StackPanel Margin="26,20,26,40" HorizontalAlignment="Left" MaxWidth="700">
+
+                <!-- ============================================== overview -->
+                <StackPanel x:Name="SecOverview">
+                    <TextBlock Text="Overview" Style="{StaticResource DocHeader}" />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="ResticDrop is the window in front of restic, which does the encrypting and the uploading while this app decides what goes and when. It sends files to a repository that already exists, so four one time steps come first, and the sections below cover them in the order to do them." />
+
+                    <TextBlock Text="Prerequisites" Style="{StaticResource DocSubHeader}" />
+
+                    <Grid Margin="6,0,0,7">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="18" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#x2022;" Style="{StaticResource DocBulletMark}" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource DocBulletText}"
+                                   Text="A Linux server with room for the backups, which can be any always on machine you already have." />
+                    </Grid>
+                    <Grid Margin="6,0,0,7">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="18" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#x2022;" Style="{StaticResource DocBulletMark}" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource DocBulletText}"
+                                   Text="rest-server on that server, a single binary with no dependencies to install." />
+                    </Grid>
+                    <Grid Margin="6,0,0,7">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="18" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#x2022;" Style="{StaticResource DocBulletMark}" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource DocBulletText}"
+                                   Text="restic.exe on this machine in a folder on your PATH, which is one executable and no installer." />
+                    </Grid>
+                    <Grid Margin="6,0,0,7">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="18" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#x2022;" Style="{StaticResource DocBulletMark}" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource DocBulletText}"
+                                   Text="A repository that restic init creates once on that server." />
+                    </Grid>
+                    <Grid Margin="6,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="18" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#x2022;" Style="{StaticResource DocBulletMark}" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource DocBulletText}"
+                                   Text="Tailscale on both machines, without which the backup port faces the public internet." />
+                    </Grid>
+
+                    <TextBlock Text="The pieces" Style="{StaticResource DocSubHeader}" />
+
+                    <Grid Margin="6,0,0,7">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="18" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#x2022;" Style="{StaticResource DocBulletMark}" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource DocBulletText}"
+                                   Text="restic encrypts and deduplicates before anything leaves this machine, so the server stores ciphertext and never holds a key." />
+                    </Grid>
+                    <Grid Margin="6,0,0,7">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="18" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#x2022;" Style="{StaticResource DocBulletMark}" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource DocBulletText}"
+                                   Text="rest-server receives it, and the --append-only flag turns it into a store that takes writes while refusing every delete." />
+                    </Grid>
+                    <Grid Margin="6,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="18" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#x2022;" Style="{StaticResource DocBulletMark}" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource DocBulletText}"
+                                   Text="Tailscale puts both machines on a private network so the backup port is never exposed to anyone else." />
+                    </Grid>
+
+                    <TextBlock Text="Two passwords" Style="{StaticResource DocSubHeader}" />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="The HTTP password authenticates you to rest-server and can be reset in a minute if it ever leaks, while the repository password encrypts the data and exists nowhere but where you write it down. Losing the second one makes every snapshot unrecoverable, so record it somewhere off both machines before you create the repository." />
+
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="Expect about twenty minutes end to end, most of which is download time." />
+                </StackPanel>
+
+                <Separator />
+
+                <!-- ============================================= tailscale -->
+                <StackPanel x:Name="SecTailscale">
+                    <TextBlock Text="Tailscale" Style="{StaticResource DocHeader}" />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="restic works without Tailscale, and skipping it leaves the backup port reachable from the internet over plain HTTP with only a password in front of it. Anyone who finds that port can try credentials against it, and the traffic itself crosses the network unencrypted at the transport layer." />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="With Tailscale, rest-server listens on the tailnet address alone, so the port is invisible to every machine outside the private network and needs no firewall rule, no port forward and no TLS certificate." />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="Install it on the server first, sign in, then record the address it reports:" />
+                    <TextBox Style="{StaticResource DocCode}"
+                             Text="curl -fsSL https://tailscale.com/install.sh | sh&#x0a;tailscale up&#x0a;tailscale ip -4" />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="On a cPanel or CloudLinux server that script misdetects the distribution and fails against the package manager, so install the static binary from pkgs.tailscale.com/stable/ instead, which ships tailscale, tailscaled and the systemd unit in one tarball." />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="On Windows, install from tailscale.com/download/windows and sign in from the tray app rather than a terminal. That app has to stay open, since tailscaled drops the connection the moment the client that started it exits." />
+                    <TextBox Style="{StaticResource DocCode}"
+                             Text="tailscale status&#x0a;ping 100.x.y.z" />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="The alternative to a tailnet is sftp, where restic tunnels over SSH and needs no extra service on the server. Put the sftp URI in the Settings tab and skip rest-server entirely, which trades away the append-only protection described below." />
+                </StackPanel>
+
+                <Separator />
+
+                <!-- ============================================ the server -->
+                <StackPanel x:Name="SecServer">
+                    <TextBlock Text="The server" Style="{StaticResource DocHeader}" />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="rest-server stores the repository, and starting it with --append-only makes it refuse every delete request, so a compromised client cannot destroy the backups it can write to. Download it from github.com/restic/rest-server/releases." />
+                    <TextBox Style="{StaticResource DocCode}"
+                             Text="htpasswd -B -c /srv/restic/.htpasswd yourname&#x0a;rest-server --path /srv/restic --listen 100.x.y.z:8000 --append-only --htpasswd-file /srv/restic/.htpasswd" />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="Run it under systemd so it survives a reboot, then confirm the listen address:" />
+                    <TextBox Style="{StaticResource DocCode}"
+                             Text="ss -lntp | grep 8000" />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="The output should carry the tailnet address, and a line reading 0.0.0.0:8000 means the listen value did not take, which leaves the port open to the internet until it is corrected." />
+                </StackPanel>
+
+                <Separator />
+
+                <!-- =================================== restic on Windows -->
+                <StackPanel x:Name="SecRestic">
+                    <TextBlock Text="restic on Windows" Style="{StaticResource DocHeader}" />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="Download the Windows amd64 zip from github.com/restic/restic/releases, rename the executable inside to restic.exe, and put it in a folder on your PATH, since this app runs restic by name and a copy sitting in Downloads is not enough." />
+                    <TextBox Style="{StaticResource DocCode}"
+                             Text="restic version" />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="Run that in a new PowerShell window, since a window opened before the PATH change still carries the old value." />
+                </StackPanel>
+
+                <Separator />
+
+                <!-- ========================================= the repository -->
+                <StackPanel x:Name="SecRepository">
+                    <TextBlock Text="The repository" Style="{StaticResource DocHeader}" />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="Initialize once from Windows against the server you just started, and record the repository password somewhere off both machines first, since it encrypts everything and exists nowhere but where you write it down." />
+                    <TextBox Style="{StaticResource DocCode}"
+                             Text="$env:RESTIC_REPOSITORY = &quot;rest:http://yourname:HTTP-PASSWORD@100.x.y.z:8000/&quot;&#x0a;$env:RESTIC_PASSWORD   = &quot;YOUR-REPO-PASSWORD&quot;&#x0a;restic init" />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="The HTTP password and the repository password are two different passwords. Percent-encode any @ : / or # inside the URL, or use the separate fields in the Settings tab, which encode them for you." />
+                </StackPanel>
+
+                <Separator />
+
+                <!-- =============================================== this app -->
+                <StackPanel x:Name="SecApp">
+                    <TextBlock Text="This app" Style="{StaticResource DocHeader}" />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="Open the Settings tab, fill in the server address, port, HTTP user and both passwords, then press Save and Test connection. The eye at the end of a password field shows what was typed." />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="A successful test reports the snapshot count, plus a lock count when a run is under way. restic writes the snapshot as the last step of a run, so zero snapshots with a lock held is a backup that has not finished rather than an empty repository." />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="Profiles hold one repository each, so a second server means a second profile, and the Transfer, Browse and Schedule tabs all follow whichever one is selected." />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="Passwords are encrypted under your Windows account before they reach disk, which leaves the settings file unreadable to any other account and on any other machine." />
+                </StackPanel>
+
+                <Separator />
+
+                <!-- ================================ schedules and restores -->
+                <StackPanel x:Name="SecSchedules">
+                    <TextBlock Text="Schedules and restores" Style="{StaticResource DocHeader}" />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="A schedule writes a Windows Task Scheduler entry that runs this app with no window. The entry belongs to your account and stores no password, so it runs while you are logged on and needs no administrator rights, and Task status asks Windows what it actually holds, which catches a task deleted outside the app." />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="The Browse tab lists every snapshot and the files inside one, and it restores a selected file, a folder, or the whole snapshot into a folder you choose. It reads through restic ls rather than mounting a drive, which Windows cannot do without the FUSE driver restic mount needs." />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="The History tab records every run this app made, including the failures that never produced a snapshot and so left no trace in the repository." />
+                </StackPanel>
+
+                <Separator />
+
+                <!-- ================================================ pruning -->
+                <StackPanel x:Name="SecPruning">
+                    <TextBlock Text="Pruning" Style="{StaticResource DocHeader}" />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="Append-only means this machine cannot delete anything, which is the point of it, so old snapshots are removed on the server against the repository path directly:" />
+                    <TextBox Style="{StaticResource DocCode}"
+                             Text="restic -r /srv/restic forget --keep-hourly 48 --keep-daily 30 --keep-monthly 12 --prune" />
+                    <TextBlock Style="{StaticResource DocText}"
+                               Text="Put that in a weekly cron on the server. Running forget from Windows should fail with a server-side refusal, and success there is the sign that --append-only is not active." />
+                </StackPanel>
+
+                <local:DonateLink HorizontalAlignment="Right" Margin="0,18,0,0" />
+
+                <!--
+                    Room below the last section so it can reach the top of the
+                    viewport. Without it the final jump stops short and the
+                    section list highlights the wrong heading.
+                -->
+                <Border Height="340" />
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

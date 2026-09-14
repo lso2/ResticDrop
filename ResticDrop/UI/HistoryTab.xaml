@@ -1,0 +1,37 @@
+<UserControl x:Class="ResticDrop.UI.HistoryTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="20,16,20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Runs" Style="{StaticResource SectionHeader}" />
+
+        <DataGrid x:Name="LogGrid" Grid.Row="1">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="WHEN" Binding="{Binding WhenLocal}" Width="130" />
+                <DataGridTextColumn Header="PROFILE" Binding="{Binding Profile}" Width="100" />
+                <DataGridTextColumn Header="SOURCE" Binding="{Binding Source}" Width="110" />
+                <DataGridTextColumn Header="TAG" Binding="{Binding Tag}" Width="120" />
+                <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="80" />
+                <DataGridTextColumn Header="ADDED" Binding="{Binding Added}" Width="90" />
+                <DataGridTextColumn Header="DETAIL" Binding="{Binding Detail}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                <Button x:Name="RefreshBtn" Content="Refresh" Width="100" Height="32"
+                        Margin="0,0,8,0" Click="RefreshBtn_Click" />
+                <Button x:Name="ClearBtn" Content="Clear log" Width="100" Height="32"
+                        Click="ClearBtn_Click" />
+            </StackPanel>
+            <TextBlock x:Name="HistoryStatus" HorizontalAlignment="Right"
+                       VerticalAlignment="Center" FontSize="12"
+                       Foreground="{StaticResource TextSecondary}" />
+        </Grid>
+    </Grid>
+</UserControl>

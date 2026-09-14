@@ -1,0 +1,128 @@
+<UserControl x:Class="ResticDrop.UI.ScheduleTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="20,16,20,16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250" />
+            <ColumnDefinition Width="20" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="Schedules"
+                   Style="{StaticResource SectionHeader}" />
+
+        <ListBox x:Name="ScheduleList" Grid.Row="1" Grid.Column="0"
+                 Background="{StaticResource InputBackground}"
+                 BorderBrush="{StaticResource BorderColor}" BorderThickness="1"
+                 Foreground="{StaticResource TextPrimary}"
+                 SelectionChanged="ScheduleList_Changed">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Margin="2,4,2,4">
+                        <TextBlock Text="{Binding Name}" FontSize="13" />
+                        <TextBlock Text="{Binding Summary}" FontSize="11"
+                                   Opacity="0.65" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Margin="0,12,0,0">
+            <Button x:Name="NewBtn" Content="New" Width="86" Height="32"
+                    Margin="0,0,8,0" Click="New_Click" />
+            <Button x:Name="DeleteBtn" Content="Delete" Width="86" Height="32"
+                    IsEnabled="False" Click="Delete_Click" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="0" Grid.RowSpan="2" Grid.Column="2"
+                      VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="Editor" IsEnabled="False">
+
+                <TextBlock Text="Repository profile" Style="{StaticResource FieldLabel}" />
+                <ComboBox x:Name="CbProfile" Height="30" Margin="0,0,0,14" />
+
+                <TextBlock Text="Paths to back up" Style="{StaticResource FieldLabel}" />
+                <ListBox x:Name="PathList" Height="120" Margin="0,0,0,8"
+                         Background="{StaticResource InputBackground}"
+                         BorderBrush="{StaticResource BorderColor}" BorderThickness="1"
+                         Foreground="{StaticResource TextPrimary}"
+                         FontFamily="Consolas" FontSize="12"
+                         SelectionMode="Extended" />
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                    <Button x:Name="AddFolderBtn" Content="Add folder" Width="106" Height="30"
+                            Margin="0,0,6,0" Click="AddFolder_Click" />
+                    <Button x:Name="AddFilesBtn" Content="Add files" Width="96" Height="30"
+                            Margin="0,0,6,0" Click="AddFiles_Click" />
+                    <Button x:Name="RemovePathBtn" Content="Remove" Width="90" Height="30"
+                            Click="RemovePath_Click" />
+                </StackPanel>
+
+                <TextBlock Text="Excludes, one per line" Style="{StaticResource FieldLabel}" />
+                <TextBox x:Name="TbExcludes" Height="78" Margin="0,0,0,14"
+                         AcceptsReturn="True" TextWrapping="NoWrap"
+                         VerticalScrollBarVisibility="Auto"
+                         FontFamily="Consolas" FontSize="12" />
+
+                <TextBlock Text="Timing" Style="{StaticResource SectionHeader}" />
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="140" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="110" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Frequency"
+                               Style="{StaticResource FieldLabel}" />
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Interval"
+                               Style="{StaticResource FieldLabel}" />
+                    <TextBlock Grid.Row="0" Grid.Column="4" Text="Time of day"
+                               Style="{StaticResource FieldLabel}" />
+
+                    <ComboBox x:Name="CbFrequency" Grid.Row="1" Grid.Column="0" Height="30"
+                              SelectionChanged="CbFrequency_Changed">
+                        <ComboBoxItem Content="Daily" />
+                        <ComboBoxItem Content="Hourly" />
+                        <ComboBoxItem Content="Minutes" />
+                    </ComboBox>
+                    <TextBox x:Name="TbEvery" Grid.Row="1" Grid.Column="2" />
+                    <TextBox x:Name="TbTime" Grid.Row="1" Grid.Column="4" />
+                </Grid>
+
+                <TextBlock Style="{StaticResource HintText}" Margin="0,0,0,14"
+                           Text="Interval applies to Hourly and Minutes. Time of day applies to Daily. Write it as HH:mm on a 24 hour clock." />
+
+                <CheckBox x:Name="CbEnabled" Content="Enabled" Margin="0,0,0,18"
+                          Foreground="{StaticResource TextPrimary}" />
+
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="SaveBtn" Content="Save and register" Width="160" Height="32"
+                            Style="{StaticResource PrimaryButton}" Margin="0,0,8,0"
+                            Click="Save_Click" />
+                    <Button x:Name="RunNowBtn" Content="Run now" Width="100" Height="32"
+                            Margin="0,0,8,0" Click="RunNow_Click" />
+                    <Button x:Name="QueryBtn" Content="Task status" Width="110" Height="32"
+                            Click="Query_Click" />
+                </StackPanel>
+
+                <TextBlock x:Name="ScheduleStatus" Margin="0,14,0,0" TextWrapping="Wrap"
+                           FontFamily="Consolas" FontSize="11"
+                           Foreground="{StaticResource TextSecondary}" />
+
+                <TextBlock Style="{StaticResource HintText}" Margin="0,12,0,0"
+                           Text="Saving writes a Windows Task Scheduler entry that runs this app with no window. The task belongs to your account and runs while you are logged on. Change that in taskschd.msc under ResticDrop." />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

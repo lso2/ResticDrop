@@ -1,0 +1,214 @@
+<UserControl x:Class="ResticDrop.UI.BrowseTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <!--
+            BasedOn is required. A keyed style with no base replaces the theme's
+            implicit Button style outright, and the button falls back to the
+            light Windows chrome.
+        -->
+        <Style x:Key="NavButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,4,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="20,14,20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ================================================== top bar -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                <TextBlock Text="View" VerticalAlignment="Center" Margin="0,0,10,0"
+                           FontSize="12" Foreground="{StaticResource TextSecondary}" />
+                <RadioButton x:Name="ViewFull" Content="One pane" GroupName="PaneView"
+                             Style="{StaticResource Segment}" Checked="View_Changed" />
+                <RadioButton x:Name="ViewStacked" Content="Stacked" GroupName="PaneView"
+                             Style="{StaticResource Segment}" IsChecked="True" Checked="View_Changed" />
+                <RadioButton x:Name="ViewSide" Content="Side by side" GroupName="PaneView"
+                             Style="{StaticResource Segment}" Checked="View_Changed" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock x:Name="SnapCount" VerticalAlignment="Center" Margin="0,0,12,0"
+                           FontSize="12" Foreground="{StaticResource TextSecondary}" />
+                <Button x:Name="RefreshBtn" Content="Refresh" Width="110" Height="32"
+                        Style="{StaticResource PrimaryButton}" Click="RefreshBtn_Click" />
+            </StackPanel>
+        </Grid>
+
+        <!-- ================================================== the panes -->
+        <Grid x:Name="PaneHost" Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition x:Name="TopRow" Height="168" />
+                <RowDefinition x:Name="GapRow" Height="14" />
+                <RowDefinition x:Name="BottomRow" Height="*" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="LeftColumn" Width="*" />
+                <ColumnDefinition x:Name="GapColumn" Width="0" />
+                <ColumnDefinition x:Name="RightColumn" Width="0" />
+            </Grid.ColumnDefinitions>
+
+            <!-- snapshots -->
+            <Grid x:Name="SnapPane" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Snapshots" Style="{StaticResource SectionHeader}"
+                               Margin="0,0,16,0" VerticalAlignment="Center" />
+                    <Grid Grid.Column="1" HorizontalAlignment="Left" MinWidth="220" MaxWidth="340">
+                        <TextBox x:Name="SnapSearch" MinHeight="30" VerticalContentAlignment="Center"
+                                 TextChanged="SnapSearch_Changed" />
+                        <TextBlock x:Name="SearchHint" Text="Search snapshots" IsHitTestVisible="False"
+                                   Margin="10,0,0,0" VerticalAlignment="Center" Opacity="0.45" />
+                    </Grid>
+                </Grid>
+
+                <DataGrid x:Name="SnapGrid" Grid.Row="1" SelectionMode="Single" RowHeight="30"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          SelectionChanged="SnapGrid_Changed"
+                          MouseDoubleClick="SnapGrid_DoubleClick"
+                          PreviewMouseRightButtonDown="SnapGrid_RightDown">
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Details" Click="SnapMenu_Details" />
+                            <MenuItem Header="Copy id" Click="SnapMenu_CopyId" />
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="CREATION DATE" Binding="{Binding TimeLocal}" Width="150" />
+                        <DataGridTextColumn Header="ID" Binding="{Binding ShortId}" Width="90" />
+                        <DataGridTextColumn Header="HOST" Binding="{Binding Host}" Width="130" />
+                        <DataGridTextColumn Header="TAGS" Binding="{Binding Tags}" Width="160" />
+                        <DataGridTextColumn Header="PATHS" Binding="{Binding PathCount}" Width="90" />
+                        <DataGridTextColumn Header="FIRST PATH" Binding="{Binding Paths}" Width="420" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+            <!-- files -->
+            <Grid x:Name="FilePane" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="0,0,12,0">
+                        <Button x:Name="BackBtn" Style="{StaticResource NavButton}"
+                                ToolTip="Back" IsEnabled="False" Click="Back_Click">
+                            <Path Data="M10,3 L5,8 L10,13" StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </Button>
+                        <Button x:Name="ForwardBtn" Style="{StaticResource NavButton}"
+                                ToolTip="Forward" IsEnabled="False" Click="Forward_Click">
+                            <Path Data="M6,3 L11,8 L6,13" StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </Button>
+                        <Button x:Name="UpBtn" Style="{StaticResource NavButton}"
+                                ToolTip="Up one folder" IsEnabled="False" Click="UpBtn_Click">
+                            <Path Data="M3,10 L8,5 L13,10" StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </Button>
+                    </StackPanel>
+
+                    <Button Grid.Column="1" x:Name="ToSnapshotsBtn" Content="Snapshots" Height="30"
+                            Margin="0,0,12,0" Visibility="Collapsed" Click="ToSnapshots_Click" />
+
+                    <TextBlock Grid.Column="2" x:Name="PathText" VerticalAlignment="Center"
+                               FontFamily="Consolas" FontSize="12" TextTrimming="CharacterEllipsis"
+                               Foreground="{StaticResource TextSecondary}" />
+
+                    <Grid Grid.Column="3" Width="220" Margin="12,0,8,0">
+                        <TextBox x:Name="FileFilter" MinHeight="30" VerticalContentAlignment="Center"
+                                 TextChanged="FileFilter_Changed" />
+                        <TextBlock x:Name="FilterHint" Text="Filter this folder" IsHitTestVisible="False"
+                                   Margin="10,0,0,0" VerticalAlignment="Center" Opacity="0.45" />
+                    </Grid>
+
+                    <Button Grid.Column="4" x:Name="SelectAllBtn" Content="Select all" Width="92" Height="30"
+                            Margin="0,0,8,0" Click="SelectAll_Click" />
+                    <Button Grid.Column="5" x:Name="ClearSelBtn" Content="Clear" Width="72" Height="30"
+                            Click="ClearSel_Click" />
+                </Grid>
+
+                <DataGrid x:Name="FileGrid" Grid.Row="1" SelectionMode="Extended" RowHeight="30"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                          MouseDoubleClick="FileGrid_DoubleClick"
+                          PreviewMouseRightButtonDown="FileGrid_RightDown">
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Open" Click="Menu_Open" />
+                            <MenuItem Header="Preview" Click="Menu_Preview" />
+                            <MenuItem Header="Compare with the file on disk" Click="Menu_Compare" />
+                            <Separator />
+                            <MenuItem Header="Restore this item" Click="Menu_RestoreOne" />
+                            <MenuItem Header="Copy path" Click="Menu_CopyPath" />
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="" Width="40" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="FILE NAME" Binding="{Binding Name}" Width="360" />
+                        <DataGridTextColumn Header="SIZE" Binding="{Binding SizeText}" Width="110" />
+                        <DataGridTextColumn Header="TYPE" Binding="{Binding TypeText}" Width="110" />
+                        <DataGridTextColumn Header="CREATED" Binding="{Binding ModifiedText}" Width="170" />
+                        <DataGridTextColumn Header="PATH" Binding="{Binding Path}" Width="600" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Grid>
+
+        <!-- ================================================ action bar -->
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                <Button x:Name="PreviewBtn" Content="Preview" Width="100" Height="32"
+                        Margin="0,0,8,0" IsEnabled="False" Click="Menu_Preview" />
+                <Button x:Name="CompareBtn" Content="Compare" Width="100" Height="32"
+                        Margin="0,0,8,0" IsEnabled="False" Click="Menu_Compare" />
+                <Button x:Name="RestoreSelBtn" Content="Restore checked" Width="140" Height="32"
+                        Style="{StaticResource PrimaryButton}" Margin="0,0,8,0"
+                        IsEnabled="False" Click="RestoreChecked_Click" />
+                <Button x:Name="RestoreAllBtn" Content="Restore whole snapshot" Width="180" Height="32"
+                        IsEnabled="False" Click="RestoreAll_Click" />
+            </StackPanel>
+
+            <TextBlock x:Name="BrowseStatus" HorizontalAlignment="Right" VerticalAlignment="Center"
+                       FontSize="12" TextTrimming="CharacterEllipsis" MaxWidth="520"
+                       Foreground="{StaticResource TextSecondary}" />
+        </Grid>
+    </Grid>
+</UserControl>

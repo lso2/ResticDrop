@@ -1,0 +1,38 @@
+<UserControl x:Class="ResticDrop.UI.RevealBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <PasswordBox x:Name="Hidden" Padding="8,6,34,6"
+                     PasswordChanged="Hidden_Changed" />
+
+        <TextBox x:Name="Shown" Padding="8,6,34,6" Visibility="Collapsed"
+                 TextChanged="Shown_Changed" />
+
+        <ToggleButton x:Name="Toggle" Width="26" Height="24"
+                      HorizontalAlignment="Right" VerticalAlignment="Center"
+                      Margin="0,0,4,0" Cursor="Hand" Focusable="False"
+                      ToolTip="Show the password"
+                      Checked="Toggle_Changed" Unchecked="Toggle_Changed">
+            <ToggleButton.Template>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="Transparent">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </ToggleButton.Template>
+
+            <Grid Width="17" Height="17">
+                <Path Data="M1,8.5 C3.6,4.6 5.9,3.3 8.5,3.3 C11.1,3.3 13.4,4.6 16,8.5 C13.4,12.4 11.1,13.7 8.5,13.7 C5.9,13.7 3.6,12.4 1,8.5 Z"
+                      Stroke="{StaticResource TextSecondary}" StrokeThickness="1.2"
+                      StrokeLineJoin="Round" />
+                <Ellipse Width="4.6" Height="4.6"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                         Fill="{StaticResource TextSecondary}" />
+                <Path x:Name="Slash" Data="M2.6,14.4 L14.4,2.6"
+                      Stroke="{StaticResource TextSecondary}" StrokeThickness="1.4"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+            </Grid>
+        </ToggleButton>
+    </Grid>
+</UserControl>

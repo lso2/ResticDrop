@@ -1,0 +1,62 @@
+<Window x:Class="ResticDrop.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ResticDrop.UI"
+        Title="ResticDrop" Height="680" Width="1000" MinHeight="540" MinWidth="820"
+        Background="{StaticResource WindowBackground}"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource PanelBackground}"
+                BorderBrush="{StaticResource BorderColor}" BorderThickness="0,0,0,1">
+            <Grid Margin="20,10,20,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="RepoLabel" Grid.Column="0" VerticalAlignment="Center"
+                           FontFamily="Consolas" FontSize="11" TextTrimming="CharacterEllipsis"
+                           Margin="0,0,20,0"
+                           Foreground="{StaticResource TextSecondary}" />
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <TextBlock Text="Profile" Margin="0,0,8,0" VerticalAlignment="Center"
+                               FontSize="12"
+                               Foreground="{StaticResource TextSecondary}" />
+                    <ComboBox x:Name="CbProfile" Width="180"
+                              SelectionChanged="CbProfile_Changed" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TabControl x:Name="Tabs" Grid.Row="1" SelectionChanged="Tabs_Changed">
+            <TabItem Header="Transfer">
+                <local:TransferTab x:Name="TabTransfer" />
+            </TabItem>
+            <TabItem Header="Browse">
+                <local:BrowseTab x:Name="TabBrowse" />
+            </TabItem>
+            <TabItem Header="Schedule">
+                <local:ScheduleTab x:Name="TabSchedule" />
+            </TabItem>
+            <TabItem Header="History">
+                <local:HistoryTab x:Name="TabHistory" />
+            </TabItem>
+            <TabItem Header="Settings">
+                <local:SettingsTab x:Name="TabSettings" />
+            </TabItem>
+            <TabItem Header="Setup">
+                <local:SetupTab x:Name="TabSetup" />
+            </TabItem>
+            <TabItem Header="About">
+                <local:AboutTab x:Name="TabAbout" />
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

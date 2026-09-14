@@ -1,0 +1,101 @@
+<Window x:Class="ResticDrop.UI.PreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Preview" Height="720" Width="1100" MinHeight="360" MinWidth="620"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource WindowBackground}">
+
+    <Window.Resources>
+        <Style x:Key="DiffRow" TargetType="ContentControl">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+
+        <DataTemplate x:Key="LineTemplate">
+            <Border x:Name="Row" Background="Transparent" Padding="0,1,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="52" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Number}" Opacity="0.45"
+                               HorizontalAlignment="Right" Margin="0,0,10,0"
+                               FontFamily="Consolas" FontSize="12" />
+                    <TextBlock Grid.Column="1" Text="{Binding Text}"
+                               FontFamily="Consolas" FontSize="12"
+                               TextWrapping="NoWrap" />
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding State}" Value="Removed">
+                    <Setter TargetName="Row" Property="Background" Value="#66803030" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding State}" Value="Added">
+                    <Setter TargetName="Row" Property="Background" Value="#662F6B3A" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding State}" Value="Blank">
+                    <Setter TargetName="Row" Property="Background" Value="#22FFFFFF" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="PathText" Grid.Row="0" Margin="0,0,0,10"
+                   FontFamily="Consolas" FontSize="12" TextTrimming="CharacterEllipsis"
+                   Foreground="{StaticResource TextSecondary}" />
+
+        <Grid Grid.Row="1" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="LeftHeader" Grid.Column="0" Text="In the snapshot"
+                       Style="{StaticResource SectionHeader}" Margin="0" />
+            <TextBlock x:Name="RightHeader" Grid.Column="2" Text="On disk now"
+                       Style="{StaticResource SectionHeader}" Margin="0" />
+        </Grid>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition x:Name="RightColumn" Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="{StaticResource InputBackground}"
+                    BorderBrush="{StaticResource BorderColor}" BorderThickness="1"
+                    CornerRadius="3">
+                <ScrollViewer x:Name="LeftScroll" HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto" Padding="6"
+                              ScrollChanged="LeftScroll_Changed">
+                    <ItemsControl x:Name="LeftLines" ItemTemplate="{StaticResource LineTemplate}" />
+                </ScrollViewer>
+            </Border>
+
+            <Border x:Name="RightPane" Grid.Column="2" Background="{StaticResource InputBackground}"
+                    BorderBrush="{StaticResource BorderColor}" BorderThickness="1"
+                    CornerRadius="3">
+                <ScrollViewer x:Name="RightScroll" HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto" Padding="6"
+                              ScrollChanged="RightScroll_Changed">
+                    <ItemsControl x:Name="RightLines" ItemTemplate="{StaticResource LineTemplate}" />
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="3" Margin="0,12,0,0">
+            <TextBlock x:Name="SummaryText" VerticalAlignment="Center" FontSize="12"
+                       Foreground="{StaticResource TextSecondary}" />
+            <Button Content="Close" Width="100" Height="32" HorizontalAlignment="Right"
+                    IsCancel="True" Click="Close_Click" />
+        </Grid>
+    </Grid>
+</Window>
