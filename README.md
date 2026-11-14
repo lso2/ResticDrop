@@ -5,7 +5,7 @@
 ![C#](https://img.shields.io/badge/C%23-7.3-239120.svg?logo=csharp&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-WPF-1f6feb.svg)
 ![Version](https://img.shields.io/badge/Version-2.2.0-success.svg)
-![License](https://img.shields.io/badge/License-MIT-orange.svg)
+![License](https://img.shields.io/badge/License-GPLv3-blue.svg)
 
 Back up your computer to a server you own. Everything is encrypted on this machine before it leaves, every version is kept, and any single file can be pulled back out months later.
 
@@ -343,7 +343,9 @@ PlexPixel ([plexpixel.com](https://plexpixel.com))
 
 ## License
 
-MIT, see the [LICENSE](LICENSE) file for details.
+Copyright (C) 2026 PlexPixel
+
+ResticDrop is licensed under the GNU General Public License version 3 (GPL-3.0-only). The full text is in [LICENSE](LICENSE). Sections 15 and 16 of the license disclaim any warranty and limit liability.
 
 ---
 
