@@ -5,7 +5,7 @@
 ![C#](https://img.shields.io/badge/C%23-7.3-239120.svg?logo=csharp&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-WPF-1f6feb.svg)
 ![Version](https://img.shields.io/badge/Version-2.2.0-success.svg)
-![License](https://img.shields.io/badge/License-GPLv3-blue.svg)
+![License](https://img.shields.io/badge/License-Source--available-blue.svg)
 
 Back up your computer to a server you own. Everything is encrypted on this machine before it leaves, every version is kept, and any single file can be pulled back out months later.
 
@@ -329,6 +329,8 @@ Pruning is deliberately absent from the app. A repository served with `--append-
 
 ## Contributing
 
+Pull requests are welcome. Contributed code becomes part of ResticDrop and belongs to PlexPixel. [CONTRIBUTING.md](.github/CONTRIBUTING.md) has the terms.
+
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
 3. Make your changes (keep to the existing C# 7.3 and .NET Framework 4.8 target)
@@ -345,7 +347,12 @@ PlexPixel ([plexpixel.com](https://plexpixel.com))
 
 Copyright (C) 2026 PlexPixel
 
-ResticDrop is licensed under the GNU General Public License version 3 (GPL-3.0-only). The full text is in [LICENSE](LICENSE). Sections 15 and 16 of the license disclaim any warranty and limit liability.
+ResticDrop is source-available under the PlexPixel Community License 1.0. The full text is in [LICENSE](LICENSE), and it is the text that applies.
+
+- **Allowed:** using ResticDrop for free at home and at work, reading the code, building it unmodified, changing a copy for your own personal, non-work use as one person, and forking it to send a pull request.
+- **Not allowed:** using a changed copy for work, publishing, sharing, renaming or selling a copy or a modified version, publishing patches or prompts that make one, using the code in another product, and using AI to turn the code into another product.
+
+The ResticDrop and PlexPixel names and logos are not licensed.
 
 ---
 

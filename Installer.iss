@@ -34,6 +34,8 @@ OutputBaseFilename=ResticDropSetup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+; Setup continues only after the license is accepted.
+LicenseFile=LICENSE
 ArchitecturesInstallIn64BitMode=x64
 ArchitecturesAllowed=x64
 CloseApplications=yes
@@ -47,7 +49,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#SrcExe}"; DestDir: "{app}"; Flags: ignoreversion
-; The GPLv3 text ships with the program.
+; The license is installed with the program.
 Source: "LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
 [Icons]
@@ -58,6 +60,12 @@ Name: "{userdesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Comment: "Dra
 Filename: "{app}\{#MyAppExe}"; Description: "Launch ResticDrop"; Flags: nowait postinstall skipifsilent
 
 [Code]
+// The license page opens with nothing agreed to, on a first install and on an upgrade.
+procedure InitializeWizard;
+begin
+  WizardForm.LicenseNotAcceptedRadio.Checked := True;
+end;
+
 { restic is not bundled. Without it on PATH every transfer fails at the moment it
   starts, which reads as a broken app rather than a missing dependency, so the
   check happens here where it can be explained. }
