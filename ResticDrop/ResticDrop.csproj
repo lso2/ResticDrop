@@ -16,6 +16,8 @@
     <Deterministic>true</Deterministic>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>resticdrop.ico</ApplicationIcon>
+    <!-- Source paths in the exe start at the project name. -->
+    <PathMap>$(MSBuildProjectDirectory)=ResticDrop</PathMap>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
     <PlatformTarget>x64</PlatformTarget>
